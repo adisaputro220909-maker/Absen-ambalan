@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absen Ambalan</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f2f2f2;
+  padding: 20px;
+}
+input, select, button {
+  padding: 10px;
+  margin: 10px;
+  width: 80%;
+}
+button {
+  background: darkgreen;
+  color: white;
+  border: none;
+}
+#logo {
+  width: 120px;
+  margin: 10px;
+}
+video, canvas {
+  width: 80%;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>ABSEN LATIHAN AMBALAN</h2>
+
+<img id="logo" src="" style="display:none;">
+
+<input type="text" id="nama" placeholder="Nama - Bimasakti / Srikandi">
+
+<select id="ambalan" onchange="gantiLogo()">
+  <option value="">Pilih Ambalan</option>
+  <option value="bima">Bima Sakti (Putra)</option>
+  <option value="srikandi">Srikandi (Putri)</option>
+</select>
+
+<button onclick="startCamera()">Absen</button>
+
+<br>
+<video id="video" autoplay style="display:none;"></video>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<br>
+<button onclick="ambilFoto()" id="captureBtn" style="display:none;">Ambil Foto</button>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+
+function gantiLogo() {
+  const ambalan = document.getElementById("ambalan").value;
+  const logo = document.getElementById("logo");
+
+  if (ambalan === "bima") {
+    logo.src = "https://i.imgur.com/3ZQ3Z3L.png"; // Ganti dengan logo Bima
+    logo.style.display = "block";
+  } else if (ambalan === "srikandi") {
+    logo.src = "https://i.imgur.com/JQZ6Z6M.png"; // Ganti dengan logo Srikandi
+    logo.style.display = "block";
+  } else {
+    logo.style.display = "none";
+  }
+}
+
+function startCamera() {
+  navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => {
+    video.srcObject = stream;
+    video.style.display = "block";
+    document.getElementById("captureBtn").style.display = "inline";
+  });
+}
+
+function ambilFoto() {
+  const context = canvas.getContext('2d');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  context.drawImage(video, 0, 0);
+
+  const foto = canvas.toDataURL("image/png");
+  const nama = document.getElementById("nama").value;
+  const ambalan = document.getElementById("ambalan").value;
+  const tanggal = new Date().toLocaleString();
+
+  if(nama === "" || ambalan === "") {
+    alert("Lengkapi data dulu!");
+    return;
+  }
+
+  let data = JSON.parse(localStorage.getItem("absen")) || [];
+  data.push({ nama, ambalan, tanggal, foto });
+  localStorage.setItem("absen", JSON.stringify(data));
+
+  alert("Absen berhasil!");
+  location.reload();
+}
+</script>
+
+</body>
+</html>
